@@ -7,6 +7,28 @@ Telegram admin bot.
 The demo is set up for a fictional immigration-services agency in Poznań, Poland ("Demo Pobyt").
 All business data in `data/` is made up.
 
+**At a glance:** 4 languages (RU, UK, PL, EN) · appointment booking · owner hand-off · output filters
+against data leaks · red-team attack scenarios · 799 unit tests · deployed with Docker on a Linux VPS.
+
+## Screenshots
+
+The owner's side: every client gets a topic in the owner's Telegram group with a pinned card.
+
+| Client card (demo client) | Control panel |
+|---|---|
+| ![Client card with service, status and last replies, plus buttons to take over the dialog, pause the bot or book the client](docs/client-card.png) | ![Control panel with clients, paused chats, status, reply mode, bookings and report](docs/control-panel.png) |
+
+The card shows the service, the stage of the case, whether the bot is replying and whether the
+client's identity is confirmed. The buttons let the owner take over the dialog, switch the bot off for
+this client or book an appointment. The interface is in Russian, the language of the business owner;
+the client in this example writes in Polish.
+
+## My role
+
+I built this project alone: the product idea and the offer for small businesses, the architecture,
+all the code and tests, the prompts and the answer-quality checks, deployment on a VPS, and live tests
+in Telegram.
+
 ## What it does
 
 - **Answers clients in their language** (Russian, Ukrainian, Polish, English) using the business's own
