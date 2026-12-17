@@ -1,0 +1,22 @@
+# Секреты и состояние: никогда не должны попадать в образ
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+backups/
+
+# Окружение разработки и мусор
+.venv/
+.idea/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+
+# Тесты в образ не нужны (запускаются на машине разработчика)
+tests/

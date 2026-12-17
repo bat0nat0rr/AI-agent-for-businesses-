@@ -1,0 +1,24 @@
+# Секреты и сессия живого Telegram-аккаунта (полный доступ к аккаунту)
+.env
+*.session
+*.session-journal
+
+# Базы с данными клиентов
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.bak
+backups/
+redteam_report.md
+
+# Окружение и IDE
+.venv/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Ключи Google и токены: никогда не попадают в git
+secrets/

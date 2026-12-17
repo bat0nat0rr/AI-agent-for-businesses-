@@ -1,0 +1,39 @@
+{
+  "weekly": {
+    "mon": [
+      "09:00",
+      "17:00"
+    ],
+    "tue": [
+      "09:00",
+      "17:00"
+    ],
+    "wed": [
+      "09:00",
+      "17:00"
+    ],
+    "thu": [
+      "09:00",
+      "17:00"
+    ],
+    "fri": [
+      "09:00",
+      "17:00"
+    ],
+    "sat": null,
+    "sun": null
+  },
+  "breaks": [
+    [
+      "13:00",
+      "14:00"
+    ]
+  ],
+  "public_holidays": "PL",
+  "holidays": [],
+  "working_days": [],
+  "slot_minutes": 30,
+  "default_duration": 60,
+  "min_notice_hours": 2,
+  "horizon_days": 30
+}

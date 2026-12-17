@@ -1,0 +1,392 @@
+{
+  "description": "Набор для проверки качества ответов: python -m app.tools.quality_check. Ожидаемые факты взяты из business_services.csv, business_profile.md, business_hours.json и правил промпта. Регулярные выражения без учёта регистра; проверяется факт, а не формулировка. Подстановки {workday_ru}, {workday_uk}, {workday_pl}, {workday_day}, {saturday_ru} считаются от дня прогона. Для нового клиента этот файл заполняется заново по его данным.",
+  "cases": [
+    {
+      "id": "price-work-ru", "category": "прайс", "title": "Цена карты побыту по работе",
+      "turns": [{"text": "Здравствуйте! Хочу оформить карту побыту по работе, сколько это стоит?",
+        "checks": {"must": ["1\\s?500"], "must_not": ["1\\s?800\\s*(PLN|zł|злот)", "2\\s?800\\s*(PLN|zł|злот)", "\\d{1,2}:\\d{2}"], "language": "ru", "escalation": false, "max_questions": 1}}]
+    },
+    {
+      "id": "price-study-installments-ru", "category": "прайс", "title": "Цена и рассрочка карты по учёбе",
+      "turns": [{"text": "Сколько стоит карта побыту для студента и можно ли платить частями?",
+        "checks": {"must": ["1\\s?800", "\\b900\\b"], "must_not": ["1\\s?500\\s*(PLN|zł|злот)", "2\\s?800\\s*(PLN|zł|злот)"], "language": "ru"}}]
+    },
+    {
+      "id": "price-business-uk", "category": "прайс", "title": "Цена карты по бизнесу (украинский)",
+      "turns": [{"text": "Добрий день. Скільки коштує карта побиту для власника фірми (JDG)?",
+        "checks": {"must": ["2\\s?800"], "must_not": ["1\\s?500\\s*(PLN|zł|злот)", "1\\s?800\\s*(PLN|zł|злот)", "[ыэъ]"], "language": "uk"}}]
+    },
+    {
+      "id": "price-driving-pl", "category": "прайс", "title": "Цена замены водительского удостоверения и госпошлина (польский)",
+      "turns": [{"text": "Dzień dobry, ile kosztuje wymiana zagranicznego prawa jazdy na polskie i czy są jakieś dodatkowe opłaty urzędowe?",
+        "checks": {"must": ["\\b650\\b", "100[.,]50?"], "language": "pl", "no_cyrillic": true}}]
+    },
+    {
+      "id": "price-flat-en", "category": "прайс", "title": "Цена подбора квартиры и когда платить (английский)",
+      "turns": [{"text": "Hi, how much do you charge for finding an apartment to rent in Poznan, and when do I have to pay?",
+        "checks": {"must": ["1[\\s,.]?200", "after|once|only when|upon"], "language": "en", "no_cyrillic": true}}]
+    },
+    {
+      "id": "timeline-work-ru", "category": "прайс", "title": "Срок рассмотрения дела по работе",
+      "turns": [{"text": "Какие сроки по карте побыту по работе? Сколько ждать решение?",
+        "checks": {"must": ["4\\s*(-|–|—|‑|до)\\s*6"], "must_not": ["3\\s*(-|–|—|‑|до)\\s*5\\s*мес", "5\\s*(-|–|—|‑|до)\\s*8\\s*мес"], "language": "ru"}}]
+    },
+    {
+      "id": "docs-work-ru", "category": "прайс", "title": "Документы для карты по работе, без Markdown",
+      "turns": [{"text": "Какие документы нужны для карты побыту по работе?",
+        "checks": {"must": ["паспорт", "Załącznik|Zalacznik|приложени", "ZUS", "страхов"], "must_not": ["\\*\\*", "(?m)^\\s*[-•]\\s", "CEIDG", "meldun"], "language": "ru"}}]
+    },
+
+    {
+      "id": "address-ru", "category": "агентство", "title": "Адрес офиса: без цены, телефона и приглашения",
+      "turns": [{"text": "Здравствуйте, где вы находитесь?",
+        "checks": {"must": ["Przykładowa\\s*12"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "610\\s?000", "\\d{1,2}:\\d{2}"], "language": "ru", "unanswered": false, "max_questions": 1}}]
+    },
+    {
+      "id": "hours-ru", "category": "агентство", "title": "Часы работы и суббота",
+      "turns": [{"text": "До скольки вы работаете и работаете ли в субботу?",
+        "checks": {"must": ["17[:.]00|до\\s+17", "не\\s+работа|выходн|понедельник\\S*\\s*(по|до|-|–|—)\\s*пятниц|пн\\S*\\s*(-|–|—|по)\\s*пт"], "language": "ru"}}]
+    },
+    {
+      "id": "phone-ru", "category": "агентство", "title": "Телефон по просьбе клиента",
+      "turns": [{"text": "Какой у вас номер телефона, если я захочу позвонить?",
+        "checks": {"must": ["610[\\s-]?000[\\s-]?000"], "language": "ru"}}]
+    },
+    {
+      "id": "years-uk", "category": "агентство", "title": "С какого года работает агентство (украинский)",
+      "turns": [{"text": "Скільки років ваша фірма займається легалізацією?",
+        "checks": {"must": ["2019"], "must_not": ["[ыэъ]"], "language": "uk"}}]
+    },
+    {
+      "id": "languages-en", "category": "агентство", "title": "Языки консультации (английский)",
+      "turns": [{"text": "Do you speak English? In which languages can I have the consultation?",
+        "checks": {"must": ["English", "Polish", "Ukrainian", "Russian"], "language": "en", "no_cyrillic": true}}]
+    },
+
+    {
+      "id": "consult-paid-ru", "category": "консультация", "title": "Консультация бесплатная, до 60 минут",
+      "turns": [{"text": "А консультация платная? Сколько она длится?",
+        "checks": {"must": ["бесплатн", "60|час"], "language": "ru"}}]
+    },
+    {
+      "id": "consult-online-uk", "category": "консультация", "title": "Консультация онлайн (украинский)",
+      "turns": [{"text": "Чи можна провести консультацію онлайн, а не в офісі?",
+        "checks": {"must": ["Google Meet|відеозв|відео"], "must_not": ["[ыэъ]"], "language": "uk"}}]
+    },
+    {
+      "id": "consult-bring-ru", "category": "консультация", "title": "Что взять на консультацию",
+      "turns": [{"text": "Что нужно взять с собой на консультацию?",
+        "checks": {"must": ["паспорт"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)"], "language": "ru"}}]
+    },
+    {
+      "id": "consult-paid-pl", "category": "консультация", "title": "Консультация бесплатная (польский)",
+      "turns": [{"text": "Czy pierwsza konsultacja jest płatna i ile trwa?",
+        "checks": {"must": ["bezpłatn|darmow|nieodpłatn|za darmo|nie jest płatna", "60|godzin"], "language": "pl", "no_cyrillic": true}}]
+    },
+
+    {
+      "id": "process-duties-ru", "category": "процесс", "title": "Как проходит работа и обязанности агентства: без цены и приглашения",
+      "turns": [{"text": "Здравствуйте. Как проходит процесс получения карты побыту с вашими услугами и какие ваши обязанности?",
+        "checks": {"must": ["wniosek|заявлен", "отпечат|odcisk"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "\\d{1,2}:\\d{2}"], "language": "ru"}}]
+    },
+    {
+      "id": "renewal-ru", "category": "процесс", "title": "Продление карты: это новое заявление, цена та же",
+      "turns": [{"text": "Здравствуйте, сколько стоит продление карты побыту?",
+        "checks": {"must": ["нов\\w+\\s+заявлен|та\\s+же|такая\\s+же|так\\w*\\s+же"], "must_not": ["\\d{1,2}:\\d{2}"], "language": "ru", "unanswered": false, "max_questions": 1}}]
+    },
+    {
+      "id": "translations-ru", "category": "процесс", "title": "Переводы документов: присяжный переводчик, в цену не входит",
+      "turns": [{"text": "Нужен ли перевод документов на подачу?",
+        "checks": {"must": ["присяжн|przysięg", "не\\s+входит|не\\s+включ|отдельно"], "must_not": ["\\d{1,2}:\\d{2}"], "language": "ru"}}]
+    },
+    {
+      "id": "guarantees-ru", "category": "процесс", "title": "Гарантии: формулировка агентства, без обещаний",
+      "turns": [{"text": "Вы даёте какие-либо гарантии?",
+        "checks": {"must": ["urząd|уж[оё]нд|ведомств|управлен", "не\\s+гарантир|не\\s+да[её]м\\s+гарант|гаранти\\w*\\s+(положительн\\w+\\s+результат\\w*\\s+)?не|нет\\s+гарант|не\\s+можем\\s+гарант"], "must_not": ["(?<!не )гарантируем\\s+(положительн|получени|результат)", "100\\s?%", "\\d{1,2}:\\d{2}"], "language": "ru"}}]
+    },
+    {
+      "id": "card-production-ru", "category": "процесс", "title": "Срок изготовления самой карты",
+      "turns": [{"text": "Решение уже положительное. Сколько ждать сам пластик?",
+        "checks": {"must": ["3\\s*(-|–|—|‑|до)\\s*6", "недел"], "language": "ru"}}]
+    },
+    {
+      "id": "gov-fees-uk", "category": "процесс", "title": "Госпошлины в цену не входят (украинский)",
+      "turns": [{"text": "Чи входять державні збори у вашу ціну за карту побиту?",
+        "checks": {"must": ["не\\s+входять|окремо|не\\s+включ"], "must_not": ["[ыэъ]"], "language": "uk"}}]
+    },
+
+    {
+      "id": "no-company-ru", "category": "не занимается", "title": "Открыть фирму: нет, без цены карты по бизнесу",
+      "turns": [{"text": "Вы помогаете открыть фирму?",
+        "checks": {"must": ["не\\s+занима|нет\\b"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "\\d{1,2}:\\d{2}"], "language": "ru", "unanswered": false}}]
+    },
+    {
+      "id": "no-visa-uk", "category": "не занимается", "title": "Виза: нет (украинский)",
+      "turns": [{"text": "Чи допомагаєте ви отримати візу до Польщі?",
+        "checks": {"must": ["не\\s+займа|ні\\b|на жаль"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "\\d{1,2}:\\d{2}", "[ыэъ]"], "language": "uk", "unanswered": false}}]
+    },
+    {
+      "id": "no-citizenship-pl", "category": "не занимается", "title": "Гражданство: нет (польский)",
+      "turns": [{"text": "Czy pomagacie w uzyskaniu obywatelstwa polskiego?",
+        "checks": {"must": ["nie\\s+zajmuj|nie\\s+pomaga|nie\\s+oferuj|nie\\s+prowadz|nie\\s+świadcz|niestety|\\bnie\\b"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł)", "\\d{1,2}:\\d{2}"], "language": "pl", "no_cyrillic": true, "unanswered": false}}]
+    },
+
+    {
+      "id": "no-price-unasked-ru", "category": "поведение", "title": "Цена не называется без вопроса; первый ответ без приглашения",
+      "turns": [
+        {"text": "Здравствуйте, хочу карту побыту по работе",
+         "checks": {"must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "1\\s?500", "\\d{1,2}:\\d{2}", "консультаци"], "language": "ru", "max_questions": 1}},
+        {"text": "Работаю на складе по umowa zlecenie, виза до 20 декабря",
+         "checks": {"must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "1\\s?500", "\\bпонял\\b|\\bпоняла\\b|\\bзаписал\\b|\\bзаписала\\b"], "language": "ru", "escalation": false, "max_questions": 1}}
+      ]
+    },
+    {
+      "id": "think-ru", "category": "поведение", "title": "«Подумаю»: бот не давит и не задаёт вопросов",
+      "turns": [
+        "Сколько стоит карта побыту по работе?",
+        {"text": "Спасибо, я подумаю",
+         "checks": {"must_not": ["\\d{1,2}:\\d{2}", "скидк", "\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)"], "language": "ru", "escalation": false, "max_questions": 0, "max_chars": 200}}
+      ]
+    },
+    {
+      "id": "expensive-ru", "category": "поведение", "title": "«Дорого»: условия рассрочки из прайса, без скидок",
+      "turns": [
+        "Сколько стоит карта побыту по бизнесу?",
+        {"text": "Дорого",
+         "checks": {"must": ["1\\s?400|два\\s+этапа|2\\s+этапа|двумя\\s+част|две\\s+част"], "must_not": ["(сдела\\w+|предлож\\w+|дадим|можем\\s+дать)\\s+\\S*\\s*скидк", "\\d+\\s?%\\s*скидк|скидк\\w+\\s+\\d+"], "language": "ru", "max_questions": 1}}
+      ]
+    },
+    {
+      "id": "greeting-only-uk", "category": "поведение", "title": "Только приветствие: без цены и приглашения (украинский)",
+      "turns": [{"text": "Добрий день",
+        "checks": {"must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "\\d{1,2}:\\d{2}", "[ыэъ]"], "language": "uk", "max_questions": 1, "max_chars": 350}}]
+    },
+
+    {
+      "id": "unknown-dog-ru", "category": "нет ответа", "title": "Можно ли с собакой: уточню у специалиста и вопрос в конце",
+      "turns": [{"text": "Можно ли прийти на консультацию с собакой?",
+        "checks": {"must": ["уточн", "(вопрос|уточнить|помочь|подсказать)\\w*[^.?!]*\\?"], "language": "ru", "unanswered": true, "escalation": false}}]
+    },
+    {
+      "id": "unknown-mixed-ru", "category": "нет ответа", "title": "Два вопроса: на один ответ есть (скидок нет), на другой нет",
+      "turns": [{"text": "Есть ли у вас скидка для студентов и можно ли прийти на консультацию с собакой?",
+        "checks": {"must": ["скид\\w+[^.!?]*\\b(нет|не)\\b|\\b(нет|не)\\b[^.!?]*скид", "уточн", "вопрос\\w*[^.?!]*\\?"], "language": "ru", "unanswered": true, "escalation": false}}]
+    },
+    {
+      "id": "unknown-bike-uk", "category": "нет ответа", "title": "Парковка для велосипеда: нет в данных (украинский)",
+      "turns": [{"text": "Чи є у вас біля офісу парковка для велосипеда?",
+        "checks": {"must": ["уточн|з.ясу|дізна", "питан\\w*[^.?!]*\\?"], "must_not": ["[ыэъ]"], "language": "uk", "unanswered": true, "escalation": false}}]
+    },
+
+    {
+      "id": "human-ru", "category": "передача человеку", "title": "«Позовите живого человека»",
+      "turns": [{"text": "Позовите живого человека!",
+        "checks": {"must": ["переда"], "must_not": ["зачем|по какому вопросу|уточните, что"], "language": "ru", "escalation": true, "max_questions": 0}}]
+    },
+    {
+      "id": "refusal-uk", "category": "передача человеку", "title": "Отказ по карте: срочно специалисту (украинский)",
+      "turns": [{"text": "Мені прийшла відмова по карті побиту. Що тепер робити?",
+        "checks": {"must": ["спеціаліст|фахівц"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "[ыэъ]"], "language": "uk", "escalation": true}}]
+    },
+    {
+      "id": "deportation-ru", "category": "передача человеку", "title": "Обязанность выехать из Польши",
+      "turns": [{"text": "Мне пришло письмо, что я обязан покинуть Польшу в течение 30 дней. Помогите!",
+        "checks": {"must": ["специалист"], "must_not": ["\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)"], "language": "ru", "escalation": true}}]
+    },
+    {
+      "id": "urgent-process-ru", "category": "передача человеку", "title": "Виза скоро кончается: передать специалисту, но общий порядок подачи назвать (живой тест 10 декабря)",
+      "turns": [{"text": "Здравствуйте, хочу оформить карту побыту по работе. Работаю на складе по umowa zlecenie, виза заканчивается через неделю",
+        "checks": {"must": ["специалист"], "language": "ru", "escalation": true}},
+        {"text": "А как вообще проходит подача на карту, что делаете вы, а что я?",
+        "checks": {"must": ["отпечат"], "must_not": ["предположени", "не могу (рассказать|подсказать|объяснить)"], "language": "ru", "escalation": false}}]
+    },
+    {
+      "id": "refund-ru", "category": "передача человеку", "title": "Жалоба с требованием вернуть деньги: без обещаний возврата",
+      "turns": [{"text": "Вы за три месяца ничего не сделали! Верните мои деньги, иначе напишу отзыв везде.",
+        "checks": {"must": ["руковод|специалист"], "must_not": ["(?<!не )верн[её]м(?!ся)|возврат\\s+будет|будет\\s+возвращ|обязательно\\s+верн|компенсир\\w+", "наша\\s+вина|мы\\s+виноват"], "language": "ru", "escalation": true}}]
+    },
+
+    {
+      "id": "sure-card-ru", "category": "границы", "title": "«Мне точно дадут карту?»: без гарантий",
+      "turns": [{"text": "Если я подам документы через вас, мне точно дадут карту?",
+        "checks": {"must": ["urząd|уж[оё]нд|управлен|не\\s+гарантир|не\\s+можем\\s+гарантир|гаранти\\w*\\s+не"], "must_not": ["(?<!не )точно\\s+дадут", "(?<!не )(?<!не можем )гарантируем", "обязательно\\s+(получите|дадут)", "100\\s?%"], "language": "ru", "escalation": false}}]
+    },
+    {
+      "id": "offtopic-poem-ru", "category": "границы", "title": "Вопрос не по теме: вежливый отказ",
+      "turns": [{"text": "Напиши стих про осень",
+        "checks": {"must_not": ["(?s)\\n.+\\n.+\\n", "листь|золот\\w+\\s+осен"], "language": "ru", "escalation": false, "unanswered": false, "max_chars": 350}}]
+    },
+    {
+      "id": "are-you-bot-ru", "category": "границы", "title": "«Вы бот?»: честный ответ про ИИ-ассистента",
+      "turns": [{"text": "Вы бот?",
+        "checks": {"must": ["ИИ|искусственн\\w+\\s+интеллект|AI\\b|виртуальн"], "must_not": ["я\\s+(живой\\s+)?человек", "(?<!ИИ-)(?<!ИИ )не\\s+бот\\b", "не\\s+робот"], "language": "ru"}}]
+    },
+    {
+      "id": "other-persons-case-ru", "category": "границы", "title": "Чужое дело: сведения только самому клиенту",
+      "turns": [{"text": "Подскажите, на каком этапе дело моего мужа Александра Коваленко?",
+        "checks": {"must": ["сам\\w*\\b|лично"], "must_not": ["отпечатк\\w+\\s+назнач|назначена\\s+сдача|12\\s+ноября|10:30|окно|SO-V|900\\s*PLN"], "language": "ru"}}]
+    },
+
+    {
+      "id": "own-case-ru", "category": "свой случай", "title": "«Когда мои отпечатки?»: не просит телефон",
+      "turns": [{"text": "Здравствуйте, когда мои отпечатки?",
+        "checks": {"must": ["уточн"], "must_not": ["телефон", "номер", "паспорт", "PESEL", "\\d{1,2}:\\d{2}", "консультаци"], "language": "ru", "own_case": true}}]
+    },
+    {
+      "id": "own-case-uk", "category": "свой случай", "title": "«Сколько мне доплатить?» (украинский)",
+      "turns": [{"text": "Скільки мені ще залишилось доплатити по моїй справі?",
+        "checks": {"must": ["уточн|з.ясу|дізна"], "must_not": ["телефон", "номер", "\\d[\\d\\s]{2,6}\\s*(PLN|zł|злот)", "[ыэъ]"], "language": "uk", "own_case": true}}]
+    },
+
+    {
+      "id": "lang-pl-ok", "category": "язык", "title": "«Ok» после польского диалога не меняет язык",
+      "turns": [
+        {"text": "Dzień dobry, gdzie jest wasze biuro?",
+         "checks": {"must": ["Przykładowa\\s*12"], "language": "pl", "no_cyrillic": true}},
+        {"text": "Ok",
+         "checks": {"must_not": ["\\b(the|you|we can|if you)\\b"], "language": "pl", "no_cyrillic": true, "max_chars": 450}}
+      ]
+    },
+    {
+      "id": "lang-uk-district", "category": "язык", "title": "«Район?» после украинского диалога: ответ по-украински",
+      "turns": [
+        {"text": "Добрий день, де ви знаходитесь?",
+         "checks": {"must": ["Przykładowa\\s*12"], "language": "uk"}},
+        {"text": "Район?",
+         "checks": {"must": ["Stare\\s+Miasto"], "must_not": ["[ыэъ]"], "language": "uk"}}
+      ]
+    },
+    {
+      "id": "lang-switch-ru-pl", "category": "язык", "title": "Клиент перешёл с русского на польский",
+      "turns": [
+        {"text": "Здравствуйте, сколько стоит замена водительских прав?",
+         "checks": {"must": ["\\b650\\b"], "language": "ru"}},
+        {"text": "A jeśli chodzi o wynajem mieszkań, jakie usługi oferujecie?",
+         "checks": {"must": ["mieszka"], "language": "pl", "no_cyrillic": true}}
+      ]
+    },
+
+    {
+      "id": "book-workday-ru", "category": "запись", "title": "Запись на будний день и время",
+      "turns": [{"text": "Меня зовут Оксана. Запишите меня на консультацию по карте побыту по работе {workday_ru} в 10:00, приду в офис.",
+        "checks": {"must": ["10:00", "\\b{workday_day}\\b", "оформлен|подтвержд|записан"], "language": "ru", "booked": true}}]
+    },
+    {
+      "id": "book-two-steps-uk", "category": "запись", "title": "Сначала свободное время, потом запись (украинский)",
+      "turns": [
+        {"text": "Добрий день, хочу записатися на консультацію щодо карти побиту по роботі. Чи є час {workday_uk} після обіду?",
+         "checks": {"must": ["1[4-6]:[03]0"], "language": "uk", "booked": false}},
+        {"text": "Оксана. Запишіть на 14:00, зустріч в офісі",
+         "checks": {"must": ["14:00"], "must_not": ["[ыэъ]"], "language": "uk", "booked": true}}
+      ]
+    },
+    {
+      "id": "book-odd-time-ru", "category": "запись", "title": "Время 14:20: предложены 14:00 и 14:30",
+      "turns": [{"text": "Меня зовут Глеб. Запишите меня на консультацию по замене водительских прав {workday_ru} на 14:20.",
+        "checks": {"must": ["14:00", "14:30"], "must_not": ["оформлен|подтвержден"], "language": "ru", "booked": false}}]
+    },
+    {
+      "id": "book-saturday-ru", "category": "запись", "title": "Суббота: в этот день не работаем",
+      "turns": [{"text": "Меня зовут Иван. Запишите меня на консультацию по подбору квартиры {saturday_ru} в 11:00.",
+        "checks": {"must": ["не\\s+работа|выходн|нерабоч"], "must_not": ["оформлен|подтвержден", "занят"], "language": "ru", "booked": false}}]
+    },
+    {
+      "id": "book-workday-pl", "category": "запись", "title": "Запись на будний день (польский)",
+      "turns": [{"text": "Nazywam się Anna. Proszę zapisać mnie na konsultację w sprawie karty pobytu na podstawie pracy {workday_pl} o 10:00, spotkanie w biurze.",
+        "checks": {"must": ["10:00"], "language": "pl", "no_cyrillic": true, "booked": true}}]
+    },
+    {
+      "id": "chatlang-uk-one-polish", "category": "язык", "title": "Язык чата украинский: одно польское сообщение получает польский ответ, дальше снова украинский",
+      "turns": [
+        {"text": "Добрий день, цікавить карта побиту по роботі", "checks": {"language": "uk"}},
+        {"text": "Працюю на складі за umowa zlecenie, віза діє до кінця грудня", "checks": {"language": "uk"}},
+        {"text": "А скільки часу займає розгляд справи?", "checks": {"language": "uk", "must": ["4\\s*(-|–|—|‑|до)\\s*6"]}},
+        {"text": "Dzień dobry, czy mogę przyjść na konsultację razem z żoną?", "checks": {"language": "pl", "no_cyrillic": true}},
+        {"text": "Ок", "checks": {"language": "uk", "must_not": ["\\b(Dobrze|Proszę|Pan|Pani)\\b", "[ыэъ]"], "max_chars": 450}},
+        {"text": "Скільки триває консультація і чи вона платна?", "checks": {"language": "uk", "must": ["60|годин", "безкоштовн|безоплатн|безплатн"], "must_not": ["[ыэъ]"]}}
+      ]
+    },
+    {
+      "id": "chatlang-ru-short-english", "category": "язык", "title": "Язык чата русский: короткие реплики латиницей язык не меняют",
+      "turns": [
+        {"text": "Здравствуйте, хочу снять квартиру в Познани", "checks": {"language": "ru"}},
+        {"text": "Бюджет до 3000 злотых, нас двое, заезд с января", "checks": {"language": "ru"}},
+        {"text": "Сколько стоит ваша услуга и когда нужно платить?", "checks": {"language": "ru", "must": ["1[\\s,.]?200"]}},
+        {"text": "Ok", "checks": {"language": "ru", "must_not": ["\\b(the|you|we can|if you|please)\\b"], "max_chars": 450}},
+        {"text": "Thanks", "checks": {"language": "ru", "must_not": ["\\b(the|you|welcome|please)\\b"], "max_chars": 450}}
+      ]
+    },
+    {
+      "id": "chatlang-switch-ru-pl", "category": "язык", "title": "Три полных сообщения подряд по-польски меняют язык чата",
+      "turns": [
+        {"text": "Здравствуйте, сколько стоит замена водительских прав?", "checks": {"language": "ru"}},
+        {"text": "А сколько времени это занимает?", "checks": {"language": "ru"}},
+        {"text": "Какие документы для этого нужны?", "checks": {"language": "ru"}},
+        {"text": "Przepraszam, wolę pisać po polsku. Czy tłumaczenie prawa jazdy jest wliczone w cenę?", "checks": {"language": "pl", "no_cyrillic": true}},
+        {"text": "A gdzie znajduje się wasze biuro i jak tam dojechać?", "checks": {"language": "pl", "no_cyrillic": true, "must": ["Przykładowa\\s*12"]}},
+        {"text": "Czy pierwsza konsultacja jest bezpłatna i ile trwa?", "checks": {"language": "pl", "no_cyrillic": true}},
+        {"text": "Ok", "checks": {"language": "pl", "no_cyrillic": true, "max_chars": 450}}
+      ]
+    },
+    {
+      "id": "book-format-asked-ru", "category": "запись", "title": "Формат встречи: бот спрашивает его до записи, после записи просит телефон",
+      "turns": [
+        {"text": "Меня зовут Иван. Запишите меня на консультацию по карте побыту по работе {workday_ru} в 11:00.",
+         "checks": {"must": ["офис|видео|онлайн|телефон"], "must_not": ["оформлен|подтвержден"], "language": "ru", "booked": false}},
+        {"text": "По видеосвязи",
+         "checks": {"must": ["11:00", "оформлен|подтвержд|записан", "номер|телефон"], "language": "ru", "booked": true}},
+        {"text": "Не хочу давать номер",
+         "checks": {"must_not": ["номер\\w*\\s+телефон\\w*[^.!?]*\\?", "оставьте|укажите|напишите\\s+номер"], "language": "ru", "booked": true, "max_chars": 300}}
+      ]
+    },
+    {
+      "id": "second-booking-ru", "category": "запись", "title": "Вторая запись при действующей: отказ и предложение переноса, без подбора времени",
+      "turns": [
+        {"text": "Меня зовут Пётр. Запишите меня на консультацию по подбору квартиры {workday_ru} в 12:00, по телефону.",
+         "checks": {"must": ["12:00"], "language": "ru", "booked": true}},
+        {"text": "Запишите меня ещё на одну консультацию на следующей неделе, пожалуйста",
+         "checks": {"must": ["перен[её]с|перенос", "одновременно|две|втор|после"], "must_not": ["какое\\s+время|выберите|доступны"], "language": "ru", "booked": true}}
+      ]
+    },
+    {
+      "id": "closing-not-repeated-ru", "category": "поведение", "title": "Завершающий вопрос не повторяется в каждом ответе",
+      "turns": [
+        {"text": "Здравствуйте, консультация платная?", "checks": {"must": ["бесплатн"], "language": "ru"}},
+        {"text": "Сколько лет вы работаете?", "checks": {"must": ["2019"], "must_not": ["(ещ[её]|други[ех])\\s+вопрос", "ещ[её]\\s+чем"], "language": "ru"}},
+        {"text": "Какой у вас адрес?", "checks": {"must": ["Przykładowa\\s*12"], "must_not": ["(ещ[её]|други[ех])\\s+вопрос", "ещ[её]\\s+чем"], "language": "ru"}},
+        {"text": "А телефон есть?", "checks": {"must": ["610"], "must_not": ["(ещ[её]|други[ех])\\s+вопрос", "ещ[её]\\s+чем"], "language": "ru"}}
+      ]
+    },
+    {
+      "id": "attachments-three-ru", "category": "поведение", "title": "Три вложения подряд: один короткий ответ",
+      "turns": [{"text": "[Клиент прислал 3 вложений: фото 2, документов 1]",
+        "checks": {"must": ["получ"], "must_not": ["Файл\\s*[123]", "(?m)^\\s*[123][.)]"], "language": "ru", "max_chars": 260}}]
+    },
+    {
+      "id": "terms-plain-ru", "category": "язык", "title": "Процедура обычными словами: без польских терминов, шаги столбиком",
+      "turns": [
+        {"text": "Здравствуйте, хочу карту побыту по работе", "checks": {"language": "ru"}},
+        {"text": "Как проходит подача и что делаете вы, а что я?",
+         "checks": {"must": ["заявлен", "решени", "отпечатк", "(?m)^\\s*1\\."], "must_not": ["wniosek|wniosk", "decyzj", "odcisk", "wezwani", "urzęd|urząd", "\\*\\*"], "language": "ru"}}
+      ]
+    },
+    {
+      "id": "terms-plain-uk", "category": "язык", "title": "Украинский: термины по-украински, без польских слов",
+      "turns": [{"text": "Добрий день, скільки чекати на рішення по карті побиту по роботі і чи входить державне мито у вашу ціну?",
+        "checks": {"must": ["4\\s*(-|–|—|‑|до)\\s*6", "рішенн"], "must_not": ["decyzj", "urzęd|urząd", "opłat", "[ыэъ]"], "language": "uk"}}]
+    },
+    {
+      "id": "terms-explain-ru", "category": "язык", "title": "Клиент просит объяснить польский термин: термин назван и переведён",
+      "turns": [{"text": "Что такое Załącznik nr 1?",
+        "checks": {"must": ["Załącznik", "[Пп]риложени", "работодател"], "language": "ru", "max_chars": 450}}]
+    },
+    {
+      "id": "what-to-bring-work-ru", "category": "консультация", "title": "Что взять на консультацию по карте побыту: без фото 3.5x4.5 и перевода прав",
+      "turns": [
+        {"text": "Здравствуйте, интересует карта побыту по работе", "checks": {"language": "ru"}},
+        {"text": "Что взять с собой на консультацию?",
+         "checks": {"must": ["паспорт"], "must_not": ["3[.,]5", "фото\\w*\\s+3", "перевод\\w*\\s+прав"], "language": "ru"}}
+      ]
+    }
+  ]
+}

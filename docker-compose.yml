@@ -1,0 +1,40 @@
+# Запуск ИИ-менеджера одной командой: docker compose up -d --build
+# Подробная инструкция: DEPLOY.md. Файл не проверялся запуском (Docker на машине разработки не установлен).
+services:
+  bot:
+    build: .
+    # Ни container_name, ни image не заданы: имя берётся из имени проекта (папки или `docker compose -p имя`),
+    # поэтому на одном сервере можно держать несколько независимых экземпляров (демо и клиенты), см. DEPLOY.md
+    restart: unless-stopped            # поднимается сам после сбоя и перезагрузки сервера
+    # Закалка контейнера: процесс не может получить новые права, у него нет лишних возможностей ядра Linux
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file: .env                     # ключи и настройки (в образ не копируется)
+    environment:
+      TZ: Europe/Warsaw
+      # Состояние хранится в томе /state: база, сессия Telegram и «пульс» переживают обновление образа
+      DATABASE_URL: sqlite+aiosqlite:////state/agency_bot.db
+      TELEGRAM_SESSION: /state/agency_userbot
+      HEARTBEAT_FILE: /state/heartbeat
+    volumes:
+      - agency_state:/state
+      - ./data:/app/data               # прайс-лист и CRM-таблицы: правятся на сервере без пересборки
+      - ./secrets:/app/secrets:ro      # ключ сервисного аккаунта Google (calendar.json); папка может быть пустой
+    stop_grace_period: 30s             # время на штатное отключение после docker stop
+    healthcheck:
+      # Фоновая проверка бота обновляет /state/heartbeat раз в 3 минуты; если файл старше 10 минут, контейнер помечается unhealthy
+      test: ["CMD", "python", "-c", "import sys; from app.core.heartbeat import is_alive; sys.exit(0 if is_alive('/state/heartbeat') else 1)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"                # логи не разрастаются бесконечно: 5 файлов по 10 МБ
+        max-file: "5"
+
+volumes:
+  agency_state:
